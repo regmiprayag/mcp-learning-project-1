@@ -3,10 +3,13 @@ from fastapi_mcp import FastApiMCP
 from mcp.server.fastmcp import FastMCP
 import uvicorn
 import sqlite3
+import argparse
 
-app = FastAPI()
-mcp = FastApiMCP(app)
-mcp.mount_http()
+# app = FastAPI()
+# mcp = FastApiMCP(app)
+# mcp.mount_http()
+
+mcp = FastMCP("mcp-nlp-demo")
 
 # mcp = FastMCP('mcp-nlp-demo')
 # mcp = FastApiMCP('mcp-nlp-demo')
@@ -43,7 +46,7 @@ def add_data(query: str) -> bool:
     finally:
         conn.close()
 
-# @mcp.tool()
+@mcp.tool()
 def get_data(query: str="SELECT * FROM users")-> list:
     """"Fetch data from the database using SQL query"""
     conn, cursor = init_db()
@@ -58,6 +61,10 @@ def get_data(query: str="SELECT * FROM users")-> list:
         conn.close()
 
 if __name__ == "__main__":
-    print(get_data())
-    # uvicorn.run(app, host="0.0.0.0", port=8000)
-    # mcp.run("sse")
+    print("🚀Starting server... ")
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--server_type", type=str, default="sse", choices=["sse", "stdio"]
+    )
+    args = parser.parse_args()
+    mcp.run(args.server_type)
